@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timezone
 from flask import Flask, jsonify, request
 
@@ -5,6 +6,18 @@ app = Flask(__name__)
 
 APP_NAME = "Notes API"
 APP_DESCRIPTION = "Notes REST API v1.0 - Starter Edition"
+
+
+@app.before_request
+def verify_api_key():
+    """Require X-API-Key header on /notes routes when API_KEY env var is set."""
+    expected_key = os.environ.get("API_KEY", "").strip()
+    if not expected_key or request.path == "/health":
+        return None
+    provided_key = request.headers.get("X-API-Key", "")
+    if provided_key != expected_key:
+        return jsonify({"error": "Unauthorized: invalid or missing API key."}), 401
+    return None
 
 # In-memory store for starter lab simplicity
 _notes = [
@@ -47,6 +60,22 @@ def create_note():
     _notes.append(note)
     _next_id += 1
     return jsonify(note), 201
+
+
+@app.route("/notes/search", methods=["GET"])
+def search_notes():
+    """Search notes by case-insensitive keyword in title or content."""
+    query = (request.args.get("q") or "").strip()
+    if not query:
+        return jsonify({"error": "Query parameter 'q' is required."}), 400
+
+    keyword = query.lower()
+    matches = [
+        note
+        for note in _notes
+        if keyword in note["title"].lower() or keyword in note["content"].lower()
+    ]
+    return jsonify({"query": query, "notes": matches, "count": len(matches)}), 200
 
 
 @app.route("/notes/<int:note_id>", methods=["GET"])
