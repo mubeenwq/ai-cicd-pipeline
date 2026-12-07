@@ -12,11 +12,11 @@ on:
       users:
         description: "Number of concurrent virtual users"
         required: false
-        default: "10"
+        default: "5"
       duration:
         description: "Test duration (e.g. 30s, 1m)"
         required: false
-        default: "30s"
+        default: "10s"
 
 permissions:
   contents: read
