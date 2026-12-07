@@ -15,6 +15,7 @@ The service stores notes in memory and exposes JSON HTTP endpoints to check serv
 | `GET` | `/health` | Returns service health status and version info |
 | `GET` | `/notes` | Lists all notes |
 | `POST` | `/notes` | Creates a new note (`title`, `content` JSON body) |
+| `GET` | `/notes/search?q=<keyword>` | Searches notes by keyword in title or content |
 | `GET` | `/notes/<id>` | Fetches a single note by ID |
 | `DELETE` | `/notes/<id>` | Deletes a note by ID |
 

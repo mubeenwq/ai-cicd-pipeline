@@ -49,6 +49,22 @@ def create_note():
     return jsonify(note), 201
 
 
+@app.route("/notes/search", methods=["GET"])
+def search_notes():
+    """Search notes by case-insensitive keyword in title or content."""
+    query = (request.args.get("q") or "").strip()
+    if not query:
+        return jsonify({"error": "Query parameter 'q' is required."}), 400
+
+    keyword = query.lower()
+    matches = [
+        note
+        for note in _notes
+        if keyword in note["title"].lower() or keyword in note["content"].lower()
+    ]
+    return jsonify({"query": query, "notes": matches, "count": len(matches)}), 200
+
+
 @app.route("/notes/<int:note_id>", methods=["GET"])
 def get_note(note_id):
     """Fetch a single note by ID."""
